@@ -212,6 +212,30 @@ public class StartupCheckTests
         Assert.Equal(HttpStatusCode.OK, await client.Status("/health"));
     }
 
+    // A wildcard rule can override the agreed level and log search text, so the name alone is refused.
+    [Theory]
+    [InlineData("Microsoft.*.Hosting.Diagnostics", "Information")]
+    [InlineData("*.Hosting.Diagnostics", "Information")]
+    [InlineData("Microsoft.*.Hosting.Diagnostics", "Warning")]
+    public async Task A_wildcard_log_category_is_refused_outside_Development_only(string category, string value)
+    {
+        var key = "Logging:LogLevel:" + category;
+
+        var message = AssertOneAbout(Find("Production", (key, value)), key);
+
+        if (value != "Warning")
+        {
+            Assert.DoesNotContain(value, message, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(Find("Development", (key, value)));
+
+        using var factory = new AppFactory { EnvironmentName = "Development", Settings = { [key] = value } };
+        using var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, await client.Status("/health"));
+    }
+
     // ASP.NET reads "1" as true, so it must be refused like "true".
     [Fact]
     public void Detailed_errors_written_as_1_are_refused_outside_Development_only()

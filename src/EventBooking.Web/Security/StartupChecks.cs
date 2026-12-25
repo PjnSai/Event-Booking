@@ -97,6 +97,15 @@ public static class StartupChecks
             }
         }
 
+        // A wildcard rule can override the agreed level and log search text, so no level makes it safe.
+        foreach (var setting in configuration.GetSection("Logging:LogLevel").GetChildren())
+        {
+            if (setting.Key.Contains('*'))
+            {
+                problems.Add($"Logging:LogLevel:{setting.Key} must not be set outside Development.");
+            }
+        }
+
         // One log provider's own levels, such as Logging:Console:LogLevel, also win over the shared ones.
         foreach (var provider in configuration.GetSection("Logging").GetChildren())
         {
