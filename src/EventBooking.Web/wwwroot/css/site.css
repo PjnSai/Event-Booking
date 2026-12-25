@@ -1,0 +1,187 @@
+/* Values come from the design. The six poster inks are set on the SVG itself. */
+:root {
+  --primary: #1B1A4B;
+  --on-primary: #FFFFFF;
+  --surface: #FFFFFF;
+  --sm: 8px;
+  --md: 16px;
+  --tap: 48px;
+}
+
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/Archivo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/Archivo-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/Archivo-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/Archivo-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--primary);
+  font: 400 17px/1.5 Archivo, system-ui, sans-serif;
+  /* Long words wrap instead of pushing a narrow screen sideways. */
+  overflow-wrap: anywhere;
+}
+
+main {
+  padding: var(--md);
+}
+
+h1 {
+  margin: 0 0 var(--sm);
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: var(--sm) 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 4px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.demo-note {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: var(--md);
+}
+
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+#search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm);
+  max-width: 32rem;
+}
+
+#search-form label {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+#search-form input,
+#search-form button {
+  min-height: var(--tap);
+  border: 2px solid var(--primary);
+  border-radius: 0;
+  font: inherit;
+}
+
+#search-form input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: 0 var(--sm);
+  color: var(--primary);
+}
+
+#search-form button {
+  padding: 0 var(--md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#result-count {
+  margin: var(--md) 0 var(--sm);
+  font-weight: 700;
+}
+
+/* One column on a phone, more as the screen widens. Reading order stays the page order. */
+#wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  /* Wide enough that a card's date and place don't seem to belong to the poster below. */
+  gap: var(--md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#wall li {
+  min-width: 0;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poster-word {
+  fill: var(--primary);
+  font-size: 92px;
+  font-weight: 900;
+}
+
+.poster-date,
+.poster-places {
+  font-weight: 700;
+}
+
+.poster-places.is-full {
+  padding: var(--sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

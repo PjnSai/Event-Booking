@@ -1,0 +1,8 @@
+# Files copied from other projects, byte for byte. A test checks each sha256.
+# path | version or commit | licence | sha256 | source URL
+wwwroot/js/htmx.min.js | 2.0.11 | 0BSD | d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717 | https://raw.githubusercontent.com/bigskysoftware/htmx/v2.0.11/dist/htmx.min.js
+wwwroot/fonts/Archivo-Regular.woff2 | 211127690e8ff106c36c935f7e5e697114cff103 | OFL-1.1 | b315af549bc79d980abe0bca0a648ecfa0106be1bf205bf9ed809e6381f24d0a | https://raw.githubusercontent.com/Omnibus-Type/Archivo/211127690e8ff106c36c935f7e5e697114cff103/fonts/webfonts/Archivo-Regular.woff2
+wwwroot/fonts/Archivo-Bold.woff2 | 211127690e8ff106c36c935f7e5e697114cff103 | OFL-1.1 | e289950dd907735e2d22f91b3af387fb5bf235f26dc45fb1b9133875d4b4b23d | https://raw.githubusercontent.com/Omnibus-Type/Archivo/211127690e8ff106c36c935f7e5e697114cff103/fonts/webfonts/Archivo-Bold.woff2
+wwwroot/fonts/Archivo-ExtraBold.woff2 | 211127690e8ff106c36c935f7e5e697114cff103 | OFL-1.1 | 8cc0e60eef220aac8cbd4835928eb7bb89514f2e1458d130004a9f0283ad1c79 | https://raw.githubusercontent.com/Omnibus-Type/Archivo/211127690e8ff106c36c935f7e5e697114cff103/fonts/webfonts/Archivo-ExtraBold.woff2
+wwwroot/fonts/Archivo-Black.woff2 | 211127690e8ff106c36c935f7e5e697114cff103 | OFL-1.1 | 33272810312ffbc19d385a439767ce5fe3e4b703eec0b9d70b6fc95f298024f7 | https://raw.githubusercontent.com/Omnibus-Type/Archivo/211127690e8ff106c36c935f7e5e697114cff103/fonts/webfonts/Archivo-Black.woff2
+wwwroot/fonts/OFL.txt | 211127690e8ff106c36c935f7e5e697114cff103 | OFL-1.1 | 108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b | https://raw.githubusercontent.com/Omnibus-Type/Archivo/211127690e8ff106c36c935f7e5e697114cff103/OFL.txt

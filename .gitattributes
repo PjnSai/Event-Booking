@@ -1,0 +1,13 @@
+# LF everywhere, so the format check gives the same answer on Windows and Linux.
+* text=auto eol=lf
+*.sh text eol=lf
+pre-push text eol=lf
+
+# Vendored files keep their exact bytes, because their hashes are tested.
+**/wwwroot/js/htmx.min.js -text
+**/wwwroot/fonts/** -text
+
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.ico binary

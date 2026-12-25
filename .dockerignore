@@ -1,0 +1,16 @@
+# Nothing goes into the build unless it's listed here.
+**
+!global.json
+!nuget.config
+!Directory.Build.props
+!Directory.Packages.props
+!.editorconfig
+!src/**
+src/**/bin
+src/**/obj
+**/.env*
+**/*.md
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12

@@ -1,0 +1,35 @@
+@model EventSummary
+@{
+  var poster = Poster.Draw(Model);
+  var full = PlacesLeft.Count(Model.Capacity, Model.BookedCount) == 0;
+  var headingId = $"event-{Model.Id}";
+  var (category, categoryName) = Model.Category switch
+  {
+    Category.Music => ("music", "Music"),
+    Category.SportAndOutdoors => ("sport", "Sport and outdoors"),
+    Category.SkillsAndWorkshops => ("skills", "Skills and workshops"),
+    Category.TechAndScience => ("tech", "Tech and science"),
+    Category.FoodAndCommunity => ("food", "Food and community"),
+    Category.ArtsBooksAndFilm => ("arts", "Arts, books and film"),
+    _ => throw new ArgumentOutOfRangeException(nameof(Model)),
+  };
+}
+
+<article data-event-id="@Model.Id" data-category="@category" aria-labelledby="@headingId">
+  @* The words below the picture say the same, so screen readers skip it. *@
+  <svg class="poster" viewBox="0 0 @poster.Width @poster.Height" aria-hidden="true">
+    <rect class="poster-paper" width="@poster.Width" height="@poster.Height" fill="@poster.Ink.Pale" />
+    <rect class="poster-ink" y="@(poster.Height - poster.FillHeight)" width="@poster.Width" height="@poster.FillHeight" fill="@poster.Ink.Strong" />
+    @for (var line = 0; line < poster.Lines.Count; line++)
+    {
+      @* "!text" writes an SVG text element. Plain "text" means something else to Razor. *@
+      <!text class="poster-word" x="16" y="@(96 + line * 84)" textLength="@(poster.Width - 32)" lengthAdjust="spacingAndGlyphs">@poster.Lines[line]</!text>
+    }
+  </svg>
+  <h2 id="@headingId">@Model.Title</h2>
+  @* In words as well, so the ink colour is never the only sign of the category. *@
+  <p class="poster-category">@categoryName</p>
+  <p class="poster-date"><time datetime="@Model.StartsAt.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)">@UkTime.Display(Model.StartsAt)</time></p>
+  <p class="poster-place">@Model.Place</p>
+  <p class="poster-places@(full ? " is-full" : "")">@PlacesLeft.Text(Model.Capacity, Model.BookedCount)</p>
+</article>

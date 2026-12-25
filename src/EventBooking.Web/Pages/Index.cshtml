@@ -1,0 +1,32 @@
+@page "/"
+@model IndexModel
+@{
+  ViewData["Title"] = "Poster wall";
+}
+
+@section Head {
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true,"includeIndicatorStyles":false,"historyCacheSize":0}'>
+  <script src="~/js/htmx.min.js" asp-append-version="true" defer></script>
+  <script src="~/js/site.js" asp-append-version="true" defer></script>
+}
+
+<h1>Poster wall</h1>
+<p class="demo-note">Demo events. None of these are real.</p>
+
+@* A plain GET form, so search works without JavaScript. htmx only makes it update as you type. *@
+<form id="search-form" role="search" method="get" action="/">
+  <label for="q">Search events</label>
+  <input id="q" name="q" type="search" value="@Model.Search" maxlength="@Model.SearchMaxLength"
+         hx-get="/" hx-trigger="input changed delay:1000ms" hx-target="#wall" hx-select="#wall"
+         hx-swap="outerHTML" hx-select-oob="#result-count:innerHTML" hx-push-url="true" hx-sync="this:replace">
+  <button type="submit">Search</button>
+</form>
+
+<p id="result-count" role="status">@Model.ResultCount</p>
+
+<ul id="wall">
+  @foreach (var item in Model.Events)
+  {
+    <li><partial name="_Poster" model="item" /></li>
+  }
+</ul>
