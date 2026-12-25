@@ -1,5 +1,5 @@
 {
-  "gitleaks": "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:PIN-ME",
-  "trivy": "aquasec/trivy:0.77.0@sha256:PIN-ME",
-  "cosign": "ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:PIN-ME"
+  "gitleaks": "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+  "trivy": "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "cosign": "ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d"
 }
