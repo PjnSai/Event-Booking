@@ -148,4 +148,19 @@ public class RouteTests
         Assert.Equal(HttpStatusCode.OK, ours.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, theirs.StatusCode);
     }
+
+    [Theory]
+    [InlineData("/", "zq7.invalid")]
+    [InlineData("/health", "localhost.zq7.invalid")]
+    [InlineData("/zq7-nothing-here", "zq7.invalid:80")]
+    public async Task A_refused_host_name_is_told_nothing(string url, string host)
+    {
+        using var factory = new AppFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.Request(url, headers: ("Host", host));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("", await response.Text());
+    }
 }

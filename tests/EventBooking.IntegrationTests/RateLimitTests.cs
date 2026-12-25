@@ -150,6 +150,30 @@ public class RateLimitTests
         await AssertSlowed(refused);
     }
 
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/?q=jazz")]
+    [InlineData("/health")]
+    public async Task The_slow_down_reply_is_a_small_page_with_a_way_back(string url)
+    {
+        using var factory = Small(requests: 1);
+        using var client = factory.CreateClient();
+        await Spend(client, 1, "/health", Flooder);
+
+        using var refused = await client.Request(url, Flooder);
+
+        await AssertSlowed(refused);
+        Assert.Equal("text/html", refused.Content.Headers.ContentType?.MediaType);
+        var html = await refused.Text();
+        var page = await refused.Html();
+        Assert.Equal("en-GB", page.DocumentElement.GetAttribute("lang"));
+        Assert.False(string.IsNullOrWhiteSpace(page.Title), "The page has no title.");
+        Assert.Contains("Slow down a little. Try again in a minute.", page.Body!.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(page.QuerySelector("a[href='/']"));
+        Assert.Empty(page.QuerySelectorAll("style, [style], script:not([src])"));
+        Assert.True(html.Length < 2048, $"The page is {html.Length} characters long.");
+    }
+
     // Takes up to a minute: the window is fixed at 60 seconds and cannot be shortened.
     [Fact]
     public async Task A_slowed_address_is_let_back_in_after_the_time_it_was_told()

@@ -69,6 +69,54 @@ public class WallQualityTests(Chromium chromium)
         }
     }
 
+    // For each card: the gap under its poster, and the gap from its details to the next poster down.
+    private const string Gaps = """
+        () => {
+            const cards = [...document.querySelectorAll('#wall article')].map(card => {
+                const poster = card.querySelector('svg.poster').getBoundingClientRect();
+                const details = [...card.querySelectorAll('h2, p')].map(e => e.getBoundingClientRect());
+                return {
+                    poster,
+                    first: Math.min(...details.map(r => r.top)),
+                    last: Math.max(...details.map(r => r.bottom)),
+                };
+            });
+            const own = cards.map(card => card.first - card.poster.bottom);
+            const between = [];
+            for (const card of cards) {
+                const below = cards
+                    .filter(next => next.poster.top > card.poster.top + 1
+                        && next.poster.left < card.poster.right - 1
+                        && next.poster.right > card.poster.left + 1)
+                    .map(next => next.poster.top - card.last);
+                if (below.length > 0) {
+                    between.push(Math.min(...below));
+                }
+            }
+            return [Math.max(...own), between.length > 0 ? Math.min(...between) : -1];
+        }
+        """;
+
+    // Otherwise a card's date and place look as if they belong to the poster below.
+    // "Clearly larger" is taken as at least 8 px larger, the smallest spacing step in DESIGN.md.
+    [Theory]
+    [InlineData(320)]
+    [InlineData(1280)]
+    public async Task Each_cards_details_sit_closer_to_its_own_poster_than_to_the_next(int width)
+    {
+        using var app = RunningApp.Start();
+        var page = await OpenWall(chromium, app, width);
+
+        var gaps = await page.EvaluateAsync<double[]>(Gaps);
+        var (own, between) = (gaps[0], gaps[1]);
+
+        Assert.True(between >= 0, "No card had another below it, or they overlap.");
+        Assert.True(between >= 16, $"Only {between:F1} px between one card's details and the next poster.");
+        Assert.True(
+            between >= own + 8,
+            $"{between:F1} px to the next poster is not clearly more than {own:F1} px to the card's own details.");
+    }
+
     [Fact]
     public async Task The_JavaScript_sent_for_the_wall_is_under_50_KB_compressed()
     {

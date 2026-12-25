@@ -80,7 +80,30 @@ public class SearchBrowserTests(Chromium chromium)
         await Expect(Articles(page)).ToHaveCountAsync(1);
         await Box(page).FillAsync("quiz");
 
-        await Expect(Count(page)).ToHaveTextAsync("Slow down a little");
+        await Expect(Count(page)).ToHaveTextAsync("Slow down a little. Try again in a minute.");
+    }
+
+    // Someone typing a key every 0.7 seconds hasn't finished, so only the whole word is searched for.
+    [Fact]
+    public async Task Slow_typing_sends_one_search_a_second_after_the_last_key()
+    {
+        using var app = RunningApp.Start(events: new ThreeEvents());
+        var page = await chromium.NewPage();
+        await page.GotoAsync(app.Origin + "/", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        var searches = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        page.Request += (_, request) =>
+        {
+            if (request.Url.Contains("q=", StringComparison.Ordinal))
+            {
+                searches.Enqueue(new Uri(request.Url).Query);
+            }
+        };
+
+        await Box(page).PressSequentiallyAsync("jazz", new() { Delay = 700 });
+        await Expect(page).ToHaveURLAsync(Query("jazz"));
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+        Assert.Equal(["?q=jazz"], searches);
     }
 
     // DESIGN.md: the focus outline is 4px with a gap.

@@ -5,9 +5,9 @@ namespace EventBooking.IntegrationTests;
 // AC-48 and T-24 (framing), T-06 (content security policy).
 public class HeaderTests
 {
-    private const string Hsts = "max-age=31536000; includeSubDomains";
+    internal const string Hsts = "max-age=31536000; includeSubDomains";
 
-    private static readonly (string Name, string Value)[] Always =
+    internal static readonly (string Name, string Value)[] Always =
     [
         ("Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
@@ -20,7 +20,7 @@ public class HeaderTests
         ("Cross-Origin-Resource-Policy", "same-origin"),
     ];
 
-    private static void AssertLockedDown(HttpResponseMessage response, string label, bool production)
+    internal static void AssertLockedDown(HttpResponseMessage response, string label, bool production)
     {
         foreach (var (name, value) in Always)
         {

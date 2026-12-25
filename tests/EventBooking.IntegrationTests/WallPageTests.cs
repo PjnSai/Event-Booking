@@ -102,6 +102,81 @@ public class WallPageTests
         Assert.Equal(strong, article.QuerySelector("svg.poster rect.poster-ink")?.GetAttribute("fill"), ignoreCase: true);
     }
 
+    // DESIGN.md: colour alone never says what kind of event it is.
+    [Theory]
+    [InlineData(Category.Music, "Music")]
+    [InlineData(Category.SportAndOutdoors, "Sport and outdoors")]
+    [InlineData(Category.SkillsAndWorkshops, "Skills and workshops")]
+    [InlineData(Category.TechAndScience, "Tech and science")]
+    [InlineData(Category.FoodAndCommunity, "Food and community")]
+    [InlineData(Category.ArtsBooksAndFilm, "Arts, books and film")]
+    public async Task Each_event_says_its_category_in_words(Category category, string words)
+    {
+        var page = await Wall("/", Events.Make(category: category));
+
+        var article = Assert.Single(Articles(page));
+        Assert.Equal(words, Trimmed(Assert.Single(article.QuerySelectorAll("p.poster-category"))));
+    }
+
+    // Every line of poster words is stretched to the same width inside the 300 wide poster.
+    [Theory]
+    [InlineData("Jazz", 1)]
+    [InlineData("I", 1)]
+    [InlineData("Big quiz night", 3)]
+    [InlineData("Annual general meeting night", 3)]
+    [InlineData("Supercalifragilisticexpialidocious", 1)]
+    [InlineData("Caf\u00E9 \U0001F389", 2)]
+    public async Task Every_poster_word_is_set_to_fill_the_width(string title, int lines)
+    {
+        var page = await Wall("/", Events.Make(title: title));
+
+        var words = page.QuerySelectorAll("svg.poster .poster-word");
+        Assert.Equal(lines, words.Length);
+        Assert.All(words, word =>
+        {
+            Assert.Equal("268", word.GetAttribute("textLength"));
+            Assert.Equal("spacingAndGlyphs", word.GetAttribute("lengthAdjust"));
+        });
+    }
+
+    // The source gets text that is already clean, whatever it does with it.
+    [Fact]
+    public async Task Control_characters_are_removed_before_the_search_reaches_the_events()
+    {
+        var source = new ListSource(Events.Make());
+        using var factory = new AppFactory { Events = source };
+        using var client = factory.CreateClient();
+
+        await client.Page("/?q=%07la%00te%09%0A%1B%20ja%7Fzz%C2%85");
+
+        Assert.Equal("late jazz", Assert.Single(source.Searches));
+    }
+
+    [Fact]
+    public async Task A_long_search_reaches_the_events_as_exactly_100_characters()
+    {
+        var source = new ListSource(Events.Make());
+        using var factory = new AppFactory { Events = source };
+        using var client = factory.CreateClient();
+
+        // 50 a, a control character that doesn't count, then 100 b: the first 100 left are 50 of each.
+        await client.Page("/?q=" + new string('a', 50) + "%00" + new string('b', 100));
+
+        Assert.Equal(new string('a', 50) + new string('b', 50), Assert.Single(source.Searches));
+    }
+
+    [Fact]
+    public async Task A_long_search_is_counted_in_characters_not_code_units()
+    {
+        var source = new ListSource(Events.Make());
+        using var factory = new AppFactory { Events = source };
+        using var client = factory.CreateClient();
+
+        await client.Page("/?q=" + string.Concat(Enumerable.Repeat("%F0%9F%8E%89", 150)));
+
+        Assert.Equal(string.Concat(Enumerable.Repeat("\U0001F389", 100)), Assert.Single(source.Searches));
+    }
+
     // AC-13: the poster is drawn from the event's own words and numbers, with no image.
     [Fact]
     public async Task Every_poster_is_drawn_from_its_events_own_title_with_no_image()
@@ -362,7 +437,7 @@ public class WallPageTests
         (string Name, string Value)[] expected =
         [
             ("hx-get", "/"),
-            ("hx-trigger", "input changed delay:500ms"),
+            ("hx-trigger", "input changed delay:1000ms"),
             ("hx-target", "#wall"),
             ("hx-select", "#wall"),
             ("hx-swap", "outerHTML"),

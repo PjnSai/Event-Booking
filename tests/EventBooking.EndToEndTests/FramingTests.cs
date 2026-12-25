@@ -56,6 +56,9 @@ public class FramingTests(Chromium chromium)
         var sent = new ConcurrentDictionary<string, Sent>();
         using var app = RunningApp.Start(around: pipeline => pipeline.Use((context, next) =>
         {
+            // Read on the way in: drawing an error page may change the request's path before the reply starts.
+            var asked = context.Request.Path.Value!;
+
             // Registered before the app's own, so it runs after them and sees what really goes out.
             context.Response.OnStarting(() =>
             {
@@ -70,7 +73,7 @@ public class FramingTests(Chromium chromium)
                     headers.Remove("X-Frame-Options");
                 }
 
-                sent[context.Request.Path.Value!] = new Sent(
+                sent[asked] = new Sent(
                     context.Response.StatusCode,
                     headers.ContainsKey("Content-Security-Policy"),
                     headers.ContainsKey("X-Frame-Options"));

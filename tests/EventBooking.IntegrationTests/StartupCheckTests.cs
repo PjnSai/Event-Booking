@@ -147,6 +147,93 @@ public class StartupCheckTests
     [InlineData(LogLevelKey, "None")]
     public void Safe_choices_raise_nothing(string key, string value) => Assert.Empty(Find("Production", (key, value)));
 
+    // A provider's own levels, or a narrower category, would win over the agreed one and could log visitors' requests.
+    [Theory]
+    [InlineData("Logging:Console:LogLevel:Default", "Information", "Logging:Console:LogLevel")]
+    [InlineData("Logging:Console:LogLevel:Microsoft.AspNetCore", "Information", "Logging:Console:LogLevel")]
+    [InlineData("Logging:Console:LogLevel:Default", "Warning", "Logging:Console:LogLevel")]
+    [InlineData("Logging:Debug:LogLevel:Default", "Trace", "Logging:Debug:LogLevel")]
+    [InlineData(LogLevelKey + ".Hosting", "Information", LogLevelKey + ".Hosting")]
+    [InlineData(LogLevelKey + ".HttpLogging", "Trace", LogLevelKey + ".HttpLogging")]
+    [InlineData(LogLevelKey + ".Routing.Matching", "Debug", LogLevelKey + ".Routing.Matching")]
+    [InlineData("Logging:LogLevel:microsoft.aspnetcore.hosting", "Information", LogLevelKey + ".Hosting")]
+    public void Other_ways_of_logging_more_are_refused_outside_Development_only(string key, string value, string named)
+    {
+        var message = Assert.Single(Find("Production", (key, value)));
+
+        // Settings names ignore capitals.
+        Assert.StartsWith(named, message, StringComparison.OrdinalIgnoreCase);
+        if (value != "Warning")
+        {
+            Assert.DoesNotContain(value, message, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(Find("Development", (key, value)));
+    }
+
+    [Theory]
+    [InlineData(".Hosting", "Warning")]
+    [InlineData(".Hosting", "Error")]
+    [InlineData(".Routing", "None")]
+    public void A_narrower_category_at_Warning_or_above_raises_nothing(string category, string value) =>
+        Assert.Empty(Find("Production", (LogLevelKey + category, value)));
+
+    [Theory]
+    [InlineData("Logging:Console:LogLevel:Default", "Logging:Console:LogLevel")]
+    [InlineData("Logging:Console:LogLevel:Microsoft.AspNetCore", "Logging:Console:LogLevel")]
+    [InlineData(LogLevelKey + ".Hosting", LogLevelKey + ".Hosting")]
+    public void The_app_does_not_start_in_Production_with_extra_logging(string key, string named)
+    {
+        using var factory = new AppFactory { Settings = { [key] = "Information" } };
+
+        var thrown = Record.Exception(() =>
+        {
+            using var client = factory.CreateClient();
+        });
+
+        Assert.True(thrown is not null, "The app started.");
+        while (thrown is not null and not InvalidOperationException)
+        {
+            thrown = thrown.InnerException;
+        }
+
+        Assert.Contains(named, Assert.IsType<InvalidOperationException>(thrown).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Logging:Console:LogLevel:Default")]
+    [InlineData("Logging:Console:LogLevel:Microsoft.AspNetCore")]
+    [InlineData(LogLevelKey + ".Hosting")]
+    public async Task The_app_starts_in_Development_with_extra_logging(string key)
+    {
+        using var factory = new AppFactory { EnvironmentName = "Development", Settings = { [key] = "Information" } };
+        using var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, await client.Status("/health"));
+    }
+
+    // ASP.NET reads "1" as true, so it must be refused like "true".
+    [Fact]
+    public void Detailed_errors_written_as_1_are_refused_outside_Development_only()
+    {
+        AssertOneAbout(Find("Production", ("DetailedErrors", "1")), "DetailedErrors");
+        Assert.Empty(Find("Development", ("DetailedErrors", "1")));
+    }
+
+    // ASP.NET treats these as "any host", the same as "*".
+    [Theory]
+    [InlineData("[::]")]
+    [InlineData("0.0.0.0")]
+    [InlineData("zq7.example;[::]")]
+    [InlineData("zq7.example;0.0.0.0")]
+    public void Any_host_written_as_an_address_is_refused_outside_Development_only(string value)
+    {
+        var message = AssertOneAbout(Find("Production", ("AllowedHosts", value)), "AllowedHosts");
+
+        Assert.DoesNotContain(value, message, StringComparison.Ordinal);
+        Assert.Empty(Find("Development", ("AllowedHosts", value)));
+    }
+
     [Fact]
     public void Every_problem_is_reported_at_once()
     {
