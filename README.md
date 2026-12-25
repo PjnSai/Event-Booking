@@ -47,7 +47,7 @@ Add `-Container` to also build the container image, scan it and start it. GitHub
 
 ## Security
 
-- Every response sends a strict content security policy and refuses to be framed.
+- Every page sends a strict content security policy and refuses to be framed.
 - Titles and search text are escaped, and the content security policy blocks inline scripts as a second layer.
 - One address is slowed when it sends too many requests or searches.
 - Search text is never written to the logs.
