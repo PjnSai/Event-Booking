@@ -5,7 +5,7 @@ namespace EventBooking.Web.Security;
 // The app refuses to start with an unsafe setting. A message names the setting, never its value.
 public static class StartupChecks
 {
-    private const string LogLevelKey = "Logging:LogLevel:Microsoft.AspNetCore";
+    private const string FrameworkCategory = "Microsoft.AspNetCore";
 
     private static readonly string[] LimitKeys =
     [
@@ -76,10 +76,35 @@ public static class StartupChecks
             problems.Add("AllowedHosts must name the host names to answer to, with no wildcard.");
         }
 
-        if (!Enum.TryParse<LogLevel>(configuration[LogLevelKey], ignoreCase: true, out var level)
-            || level < LogLevel.Warning)
+        FindExtraLogging(configuration, problems);
+    }
+
+    private static void FindExtraLogging(IConfiguration configuration, List<string> problems)
+    {
+        // The agreed category must be set, and a narrower one such as ".Hosting" would win over it.
+        var categories = configuration.GetSection("Logging:LogLevel").GetChildren()
+            .Select(setting => setting.Key)
+            .Where(name => name.StartsWith(FrameworkCategory, StringComparison.OrdinalIgnoreCase))
+            .Append(FrameworkCategory)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        foreach (var category in categories)
         {
-            problems.Add($"{LogLevelKey} must be Warning or higher, or addresses and search text get logged.");
+            var key = $"Logging:LogLevel:{category}";
+            if (!Enum.TryParse<LogLevel>(configuration[key], ignoreCase: true, out var level)
+                || level < LogLevel.Warning)
+            {
+                problems.Add($"{key} must be Warning or higher, or addresses and search text get logged.");
+            }
+        }
+
+        // One log provider's own levels, such as Logging:Console:LogLevel, also win over the shared ones.
+        foreach (var provider in configuration.GetSection("Logging").GetChildren())
+        {
+            if (!provider.Key.Equals("LogLevel", StringComparison.OrdinalIgnoreCase)
+                && provider.GetSection("LogLevel").Exists())
+            {
+                problems.Add($"Logging:{provider.Key}:LogLevel must not be set outside Development.");
+            }
         }
     }
 }

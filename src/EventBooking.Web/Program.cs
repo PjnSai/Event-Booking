@@ -30,6 +30,9 @@ builder.Services.AddSingleton<IEventSource, SampleEventSource>();
 builder.Services.AddSingleton<Refusals>();
 builder.Services.AddRazorPages();
 
+// The framework's own timeout warning has a stack trace with file paths. Refusals records timeouts instead.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Http.Timeouts", LogLevel.Error);
+
 // The refusal page for an unknown host name would go out without our headers, so send none.
 builder.Services.Configure<HostFilteringOptions>(options => options.IncludeFailureMessage = false);
 
@@ -68,14 +71,30 @@ app.UseRateLimiter();
 app.UseStatusCodePagesWithReExecute("/status/{0}");
 app.UseExceptionHandler("/status/500");
 
-// An error page is only ever read, whatever the failed request was trying to do.
 app.Use((context, next) =>
 {
+    var request = context.Request;
+
+    // An error page is only ever read, whatever the failed request was trying to do. It doesn't
+    // touch the body either, which may be the very thing that was broken or too slow.
     var showingError = context.Features.Get<IStatusCodeReExecuteFeature>() is not null
         || context.Features.Get<IExceptionHandlerFeature>() is not null;
-    if (showingError && !HttpMethods.IsHead(context.Request.Method))
+    if (showingError)
     {
-        context.Request.Method = HttpMethods.Get;
+        if (!HttpMethods.IsHead(request.Method))
+        {
+            request.Method = HttpMethods.Get;
+        }
+
+        request.Body = Stream.Null;
+        request.ContentLength = 0;
+    }
+
+    // Without a content type a body is never read as a form, so it can't stand in for the address
+    // and slip past the search limit.
+    if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+    {
+        request.ContentType = null;
     }
 
     return next(context);

@@ -5,14 +5,22 @@ internal static class BodyLimit
     public static void UseBodyLimit(this IApplicationBuilder app, int maxBytes) =>
         app.Use(async (context, next) =>
         {
-            // A stated length is refused before any of the body is read. Without one, it has to be counted.
-            var tooLong = context.Request.ContentLength is { } stated
-                ? stated > maxBytes
-                : !await TryBufferBodyAsync(context.Request, maxBytes, context.RequestAborted);
-
-            if (tooLong)
+            var refusals = context.RequestServices.GetRequiredService<Refusals>();
+            try
             {
-                await context.RequestServices.GetRequiredService<Refusals>().TooLongAsync(context);
+                // A stated length is refused before any of the body is read. Otherwise all of it is read
+                // here, so a bad or slow body is dealt with before any page runs.
+                if (context.Request.ContentLength > maxBytes
+                    || !await TryBufferBodyAsync(context.Request, maxBytes, context.RequestAborted))
+                {
+                    await refusals.TooLongAsync(context);
+                    return;
+                }
+            }
+            // Kestrel throws this for a body it can't read, such as a badly formed one.
+            catch (BadHttpRequestException refused)
+            {
+                await refusals.UnreadableAsync(context, refused.StatusCode);
                 return;
             }
 

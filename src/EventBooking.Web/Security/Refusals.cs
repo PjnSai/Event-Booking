@@ -5,6 +5,25 @@ namespace EventBooking.Web.Security;
 // Answers requests that break a limit, and records them so attacks can be spotted.
 internal sealed class Refusals(ILogger<Refusals> logger, TimeProvider clock) : IDisposable
 {
+    // No stylesheet: a slowed address would be refused that too, and the security policy blocks inline styles.
+    private const string SlowDownPage = """
+        <!DOCTYPE html>
+        <html lang="en-GB">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Slow down a little</title>
+        </head>
+        <body>
+          <main>
+            <h1>Too many requests</h1>
+            <p>Slow down a little. Try again in a minute.</p>
+            <p><a href="/">Back to the poster wall</a></p>
+          </main>
+        </body>
+        </html>
+        """;
+
     // One line a minute for each address, so a flood of requests can't become a flood of logs.
     private readonly PartitionedRateLimiter<string> _slowedLines =
         PartitionedRateLimiter.Create<string, string>(address => RateLimits.OneMinute(address, 1));
@@ -19,7 +38,8 @@ internal sealed class Refusals(ILogger<Refusals> logger, TimeProvider clock) : I
 
         // The limits count by the minute, so a minute's wait is always enough.
         context.Response.Headers.RetryAfter = "60";
-        await WriteAsync(context, "Slow down a little. Try again in a minute.", cancellationToken);
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.WriteAsync(SlowDownPage, cancellationToken);
     }
 
     public async Task TooLongAsync(HttpContext context)
@@ -27,6 +47,14 @@ internal sealed class Refusals(ILogger<Refusals> logger, TimeProvider clock) : I
         Record(context, "body too large");
         context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
         await WriteAsync(context, "That's too long.", context.RequestAborted);
+    }
+
+    // Writing a reply here also stops the error page being run for it.
+    public async Task UnreadableAsync(HttpContext context, int statusCode)
+    {
+        Record(context, "body could not be read");
+        context.Response.StatusCode = statusCode;
+        await WriteAsync(context, "That couldn't be read.", context.RequestAborted);
     }
 
     public void TooSlow(HttpContext context) => Record(context, "took too long");

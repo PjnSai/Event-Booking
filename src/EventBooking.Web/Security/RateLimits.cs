@@ -24,7 +24,6 @@ internal static class RateLimits
     // The connection's own address. Headers such as X-Forwarded-For can be typed by anyone.
     private static string Visitor(HttpContext context) => ClientAddress.Key(context.Connection.RemoteIpAddress);
 
-    // Trimming the slashes means "//" can't be used to dodge the search limit.
     private static bool IsSearch(HttpRequest request) =>
-        request.Path.Value?.Trim('/') is "" && !string.IsNullOrEmpty(request.Query["q"]);
+        request.Path == "/" && !string.IsNullOrEmpty(request.Query["q"]);
 }
