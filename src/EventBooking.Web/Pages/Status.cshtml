@@ -1,0 +1,17 @@
+@page "/status/{code:int?}"
+@model StatusModel
+@{
+  var missing = Response.StatusCode == StatusCodes.Status404NotFound;
+  var heading = missing ? "Page not found" : "Something went wrong";
+  ViewData["Title"] = heading;
+}
+
+<h1>@heading</h1>
+
+@if (!missing)
+{
+  @* The same id is in the log, so a report can be matched to what happened. *@
+  <p>Reference: @HttpContext.TraceIdentifier</p>
+}
+
+<p><a class="tap-link" href="/">Back to the poster wall</a></p>
