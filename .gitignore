@@ -1,0 +1,24 @@
+# Settings files that can hold secrets
+.env*
+!.env.example
+!.env.test
+
+# Keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Build and test output
+bin/
+obj/
+artifacts/
+TestResults/
+
+# Editor and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.DS_Store
