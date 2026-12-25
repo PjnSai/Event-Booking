@@ -3,14 +3,14 @@
   var poster = Poster.Draw(Model);
   var full = PlacesLeft.Count(Model.Capacity, Model.BookedCount) == 0;
   var headingId = $"event-{Model.Id}";
-  var category = Model.Category switch
+  var (category, categoryName) = Model.Category switch
   {
-    Category.Music => "music",
-    Category.SportAndOutdoors => "sport",
-    Category.SkillsAndWorkshops => "skills",
-    Category.TechAndScience => "tech",
-    Category.FoodAndCommunity => "food",
-    Category.ArtsBooksAndFilm => "arts",
+    Category.Music => ("music", "Music"),
+    Category.SportAndOutdoors => ("sport", "Sport and outdoors"),
+    Category.SkillsAndWorkshops => ("skills", "Skills and workshops"),
+    Category.TechAndScience => ("tech", "Tech and science"),
+    Category.FoodAndCommunity => ("food", "Food and community"),
+    Category.ArtsBooksAndFilm => ("arts", "Arts, books and film"),
     _ => throw new ArgumentOutOfRangeException(nameof(Model)),
   };
 }
@@ -27,6 +27,8 @@
     }
   </svg>
   <h2 id="@headingId">@Model.Title</h2>
+  @* In words as well, so the ink colour is never the only sign of the category. *@
+  <p class="poster-category">@categoryName</p>
   <p class="poster-date"><time datetime="@Model.StartsAt.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)">@UkTime.Display(Model.StartsAt)</time></p>
   <p class="poster-place">@Model.Place</p>
   <p class="poster-places@(full ? " is-full" : "")">@PlacesLeft.Text(Model.Capacity, Model.BookedCount)</p>

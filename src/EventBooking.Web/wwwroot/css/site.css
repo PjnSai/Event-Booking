@@ -3,7 +3,6 @@
   --primary: #1B1A4B;
   --on-primary: #FFFFFF;
   --surface: #FFFFFF;
-  --wall-gap: 4px;
   --sm: 8px;
   --md: 16px;
   --tap: 48px;
@@ -142,7 +141,8 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   align-items: start;
-  gap: var(--wall-gap);
+  /* Wide enough that a card's date and place don't seem to belong to the poster below. */
+  gap: var(--md);
   margin: 0;
   padding: 0;
   list-style: none;

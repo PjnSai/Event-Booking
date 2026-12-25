@@ -17,7 +17,7 @@
 <form id="search-form" role="search" method="get" action="/">
   <label for="q">Search events</label>
   <input id="q" name="q" type="search" value="@Model.Search" maxlength="@Model.SearchMaxLength"
-         hx-get="/" hx-trigger="input changed delay:500ms" hx-target="#wall" hx-select="#wall"
+         hx-get="/" hx-trigger="input changed delay:1000ms" hx-target="#wall" hx-select="#wall"
          hx-swap="outerHTML" hx-select-oob="#result-count:innerHTML" hx-push-url="true" hx-sync="this:replace">
   <button type="submit">Search</button>
 </form>
