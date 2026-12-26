@@ -10,7 +10,8 @@ services:
       POSTGRES_DB: eventbooking
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a throwaway value first}
     ports:
-      - "127.0.0.1:5432:5432"
+      # 15432 on this PC, so it doesn't clash with a PostgreSQL that's already installed.
+      - "127.0.0.1:15432:5432"
     volumes:
       # PostgreSQL 18 images keep data under this folder, not /var/lib/postgresql/data.
       - pgdata:/var/lib/postgresql
